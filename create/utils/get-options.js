@@ -1,5 +1,6 @@
 /* eslint no-param-reassign: ["off"] */
 const inquirer = require('inquirer');
+const applyOptionDefaults = require('./apply-option-defaults');
 
 const questions = [
   {
@@ -261,24 +262,10 @@ const questions = [
 
 module.exports = function getOptions() {
   return inquirer.prompt(questions).then((options) => {
-    if (options.framework !== 'core' && !options.bundler) {
-      options.bundler = 'vite'; // eslint-disable-line
-    }
     if (options.type.indexOf('cordova') >= 0) {
       options.cordova = {
-        folder: 'cordova',
         platforms: options.cordovaPlatforms,
       };
-      if (
-        options.cordovaPlatforms.indexOf('ios') >= 0 ||
-        options.cordovaPlatforms.indexOf('android') >= 0
-      ) {
-        options.cordova.plugins = [
-          'cordova-plugin-statusbar',
-          'cordova-plugin-keyboard',
-          'cordova-plugin-splashscreen',
-        ];
-      }
       delete options.cordovaPlatforms;
     }
     if (options.type.indexOf('capacitor') >= 0) {
@@ -291,17 +278,12 @@ module.exports = function getOptions() {
       customColor: options.themingCustomColor,
       color:
         options.themingCustomColor && options.themingColor ? `#${options.themingColor}` : '#007aff',
-      darkMode: false,
       iconFonts: options.themingIconFonts,
     };
-    options.customBuild = false;
     delete options.themingCustomColor;
     delete options.themingColor;
     delete options.themingIconFonts;
 
-    if (options.type.indexOf('pwa') >= 0 && options.type.indexOf('web') < 0) {
-      options.type.push('web');
-    }
-    return Promise.resolve(options);
+    return Promise.resolve(applyOptionDefaults(options));
   });
 };
