@@ -10,6 +10,7 @@
   "scripts": {
     "release": "node scripts/release.js",
     "lint": "eslint .",
+    "test": "node --test",
     "changelog": "npx conventional-changelog -p angular -i CHANGELOG.md -u -s"
   },
   "repository": {
